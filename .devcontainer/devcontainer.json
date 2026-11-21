@@ -1,0 +1,60 @@
+{
+  "name": "lesson-threads",
+  // Python 3.14: mature, fully supported by mypy & Ruff (3.15 is only a month old)
+  "image": "mcr.microsoft.com/devcontainers/python:3.14",
+  "remoteUser": "vscode",
+  // No "workspaceFolder": the default is /workspaces/lesson-threads
+  // No Claude Code feature: it installs via npm and needs Node. The VS Code
+  // extension (anthropic.claude-code, below) bundles its own native binary.
+
+  "mounts": [
+    // Container-native venv (the node_modules trick): Linux builds, separate from the host's
+    "source=lesson-threads-venv,target=${containerWorkspaceFolder}/.venv,type=volume",
+    // uv's download cache survives rebuilds, so packages aren't re-downloaded
+    "source=lesson-threads-uv-cache,target=/home/vscode/.cache/uv,type=volume",
+    // Claude Code config & login survive container rebuilds
+    "source=lesson-threads-claude-config,target=/home/vscode/.claude,type=volume"
+  ],
+
+  "containerEnv": {
+    "CLAUDE_CONFIG_DIR": "/home/vscode/.claude",
+    // The cache and .venv are separate volumes, so hardlinks can't work: copy on purpose
+    "UV_LINK_MODE": "copy",
+    // Use the image's Python and don't let uv download its own, so there's one Python
+    "UV_PYTHON_PREFERENCE": "only-system"
+  },
+
+  // New named volumes are root-owned: hand them to vscode, install uv,
+  // then sync .venv from pyproject.toml/uv.lock (like `npm ci`) once a project exists
+  "postCreateCommand": "sudo chown vscode:vscode .venv /home/vscode/.cache/uv /home/vscode/.claude && pipx install uv && if [ -f pyproject.toml ]; then uv sync; fi",
+
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "ms-python.python",
+        "ms-python.vscode-pylance",
+        "ms-python.debugpy",
+        "ms-python.mypy-type-checker",
+        "charliermarsh.ruff",
+        "tamasfe.even-better-toml",
+        "anthropic.claude-code"
+      ],
+      "settings": {
+        // Always the project's venv, never the global Python
+        "python.defaultInterpreterPath": "${containerWorkspaceFolder}/.venv/bin/python",
+        // mypy is the type checker; Pylance keeps completions & navigation but
+        // doesn't report type errors, so you don't get every error twice
+        "python.analysis.typeCheckingMode": "off",
+        "python.testing.pytestEnabled": true,
+        "[python]": {
+          "editor.defaultFormatter": "charliermarsh.ruff",
+          "editor.formatOnSave": true,
+          "editor.codeActionsOnSave": {
+            "source.fixAll.ruff": "explicit",
+            "source.organizeImports.ruff": "explicit"
+          }
+        }
+      }
+    }
+  }
+}

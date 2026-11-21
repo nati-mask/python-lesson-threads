@@ -1,0 +1,11 @@
+# the "node_modules"
+.venv/
+
+# compiled bytecode cache (.pyc), created automatically when you run code
+__pycache__/
+
+# mypy's cache, like ESLint's .eslintcache
+.mypy_cache/
+
+.ruff_cache/
+.pytest_cache/
