@@ -3,8 +3,10 @@ import termios
 import tty
 from queue import Queue
 
+from .cli_screen import CliScreen
 
-def start_input(queue: Queue[str]) -> None:
+
+def start_input(queue: Queue[str], screen: CliScreen) -> None:
     fd = sys.stdin.fileno()
     saved = termios.tcgetattr(fd)
 
@@ -15,6 +17,9 @@ def start_input(queue: Queue[str]) -> None:
             if char in ("\r", "\n"):
                 break
             queue.put(char)
+            screen.add_char(char)
+            screen.draw()
+
     finally:
-        print("Stopped")
+        screen.print_line("\nStopped")
         termios.tcsetattr(fd, termios.TCSADRAIN, saved)

@@ -3,16 +3,26 @@ from threading import Event as ThreadEvent
 from threading import Thread
 
 from .char_input import start_input
+from .cli_screen import CliScreen
 from .ticker import start_ticking
 
 stop = ThreadEvent()
 queue: Queue[str] = Queue()
+screen = CliScreen()
 
-ticker_thread = Thread(target=start_ticking, args=(1, stop))
+ticker_thread = Thread(
+    target=start_ticking,
+    args=(
+        1,
+        stop,
+        screen,
+    ),
+)
 ticker_thread.start()
 
 try:
-    start_input(queue)
+    screen.draw_base()
+    start_input(queue, screen)
 
 except KeyboardInterrupt:
     pass
