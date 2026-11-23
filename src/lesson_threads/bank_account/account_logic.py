@@ -1,3 +1,4 @@
+import asyncio
 from dataclasses import dataclass
 
 
@@ -14,3 +15,7 @@ class BankAccount:
             raise ValueError("insufficient funds")
         self.balance -= amount
         return self.balance
+
+    async def load_details(self) -> str:
+        await asyncio.sleep(3)
+        return '{ "details": "success" }'
