@@ -31,7 +31,7 @@ finally:
     stop.set()
     ticker_thread.join(10)
     if ticker_thread.is_alive():
-        print("ticker didn't stop in time")
+        print("Warning: Ticker didn't stop in time!")
     print("You typed:")
     while not queue.empty():
         print(queue.get(), end="", flush=True)

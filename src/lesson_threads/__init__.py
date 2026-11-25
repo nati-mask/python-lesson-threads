@@ -1,16 +1,30 @@
 import asyncio
+from concurrent.futures import ThreadPoolExecutor
 
 from lesson_threads.bank_account import BankAccount
-from lesson_threads.math_helpers import double
 
 
-async def async_main() -> None:
-    print(f"Hello from lesson-threads! Double: {double(21)}")
-    account = BankAccount(30)
-    account.withdraw(5)
-    print(f"The balance: {account.balance}")
+async def async_main(account: BankAccount) -> None:
+    print("Hello from lesson-threads! starting async loop...")
     print(await account.load_details())
 
 
+def withdraw_concurrently(account: BankAccount, withdraws: list[int]) -> None:
+    with ThreadPoolExecutor(max_workers=16) as pool:
+        futures = [pool.submit(account.withdraw, amount) for amount in withdraws]
+
+    for i, future in enumerate(futures):
+        try:
+            future.result()
+        except ValueError as e:
+            print(f"Withdraw #{i + 1} of {withdraws[i]} failed: {e}")
+
+
 def main() -> None:
-    asyncio.run(async_main())
+    account = BankAccount(30)
+    withdraw_concurrently(account, [5, 20, 25])
+
+    print(f"The balance: {account.balance}")
+
+    print("Loading details...")
+    asyncio.run(async_main(account))
