@@ -34,7 +34,6 @@
         "ms-python.python",
         "ms-python.vscode-pylance",
         "ms-python.debugpy",
-        "ms-python.mypy-type-checker",
         "charliermarsh.ruff",
         "tamasfe.even-better-toml",
         "anthropic.claude-code"
@@ -42,8 +41,7 @@
       "settings": {
         // Always the project's venv, never the global Python
         "python.defaultInterpreterPath": "${containerWorkspaceFolder}/.venv/bin/python",
-        // mypy is the type checker; Pylance keeps completions & navigation but
-        // doesn't report type errors, so you don't get every error twice
+        // Pylance is the live type checker; mypy runs from the CLI only (uv run mypy src)
         "python.analysis.typeCheckingMode": "standard",
         "python.testing.pytestEnabled": true,
         "[python]": {
