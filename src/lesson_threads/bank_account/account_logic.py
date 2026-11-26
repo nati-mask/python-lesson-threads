@@ -2,17 +2,8 @@ import asyncio
 import time
 from dataclasses import dataclass, field
 from threading import Lock
-from typing import TypedDict
 
-
-class AccountJobResult(TypedDict):
-    id: str
-    details: str
-    took: float
-
-
-class AccountError(Exception):
-    pass
+from .account_classes import AccountError, AccountJobResult
 
 
 @dataclass
@@ -46,3 +37,8 @@ class BankAccount:
             raise AccountError(f"Loading failed for {label}.")
 
         return {"id": label, "details": "success", "took": test_time}
+
+    def generate_doc(self) -> str:
+        with self._lock:
+            time.sleep(3)
+            return "I am a boring document."
