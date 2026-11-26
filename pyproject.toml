@@ -16,7 +16,11 @@ lesson-threads = "lesson_threads:main"
 requires = ["uv_build>=0.13.9,<0.14.0"]
 build-backend = "uv_build"
 
+[tool.ruff.lint]
+extend-select = ["A"]
+
 [dependency-groups]
 dev = [
     "mypy>=2.4.1",
+    "ruff>=0.17.6",
 ]

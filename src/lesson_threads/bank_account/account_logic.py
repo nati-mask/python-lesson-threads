@@ -2,6 +2,17 @@ import asyncio
 import time
 from dataclasses import dataclass, field
 from threading import Lock
+from typing import TypedDict
+
+
+class AccountJobResult(TypedDict):
+    id: str
+    details: str
+    took: float
+
+
+class AccountError(Exception):
+    pass
 
 
 @dataclass
@@ -22,6 +33,16 @@ class BankAccount:
             self.balance -= amount
             return self.balance
 
-    async def load_details(self) -> str:
-        await asyncio.sleep(3)
-        return '{ "details": "success" }'
+    async def load_details(
+        self, label: str, test_time: float, throw: bool = False
+    ) -> AccountJobResult:
+        try:
+            await asyncio.sleep(test_time)
+        except asyncio.CancelledError:
+            print(f"Load {label} is being cancelled now")
+            raise
+
+        if throw:
+            raise AccountError(f"Loading failed for {label}.")
+
+        return {"id": label, "details": "success", "took": test_time}
