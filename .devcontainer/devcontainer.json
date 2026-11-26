@@ -44,7 +44,7 @@
         "python.defaultInterpreterPath": "${containerWorkspaceFolder}/.venv/bin/python",
         // mypy is the type checker; Pylance keeps completions & navigation but
         // doesn't report type errors, so you don't get every error twice
-        "python.analysis.typeCheckingMode": "off",
+        "python.analysis.typeCheckingMode": "standard",
         "python.testing.pytestEnabled": true,
         "[python]": {
           "editor.defaultFormatter": "charliermarsh.ruff",

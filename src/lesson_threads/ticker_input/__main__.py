@@ -10,14 +10,7 @@ stop = ThreadEvent()
 queue: Queue[str] = Queue()
 screen = CliScreen()
 
-ticker_thread = Thread(
-    target=start_ticking,
-    args=(
-        1,
-        stop,
-        screen,
-    ),
-)
+ticker_thread = Thread(target=lambda: start_ticking(1, stop, screen))
 ticker_thread.start()
 
 try:
